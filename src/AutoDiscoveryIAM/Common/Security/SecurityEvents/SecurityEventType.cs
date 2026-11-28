@@ -12,4 +12,7 @@ public enum SecurityEventType
   RefreshTokenReuseDetected,
   PermissionDenied,
   AccessTokenRejectedBlacklisted,
+
+  /// <summary>Un administrador quitó el bloqueo por intentos fallidos de una cuenta.</summary>
+  AccountUnlocked,
 }

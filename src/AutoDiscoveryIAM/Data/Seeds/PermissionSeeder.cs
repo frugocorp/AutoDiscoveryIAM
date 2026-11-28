@@ -40,6 +40,7 @@ internal static class PermissionSeeder
     ("users.create_user_by_admin", "Dar de alta usuarios", "Users"),
     ("users.update_user", "Actualizar usuario", "Users"),
     ("users.activation", "Aprobar, rechazar y reenviar la activación de usuarios", "Users"),
+    ("users.unlock_user", "Desbloquear cuentas bloqueadas por intentos fallidos", "Users"),
     ("users.create_user_roles", "Asignar rol a usuario", "Users"),
     ("users.delete_user_roles_by_public_id", "Quitar rol de usuario", "Users"),
     ("users.update_bulk_user_roles", "Reemplazar los roles de un usuario", "Users"),

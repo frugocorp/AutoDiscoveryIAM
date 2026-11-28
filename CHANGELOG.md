@@ -17,6 +17,25 @@ Las rupturas de API pública no dependen de que alguien las recuerde: la validac
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-11-28
+
+### Breaking
+
+- **Código fuente.** Se quitaron `AuthLogConfig`, `UserLogConfig`, `RoleLogConfig`, `PermissionLogConfig`, `BaseLogConfig` e `IFeatureLogConfig`. Eran públicas, pero la librería nunca las usó ni las registró: no configuraban nada. Si las referenciabas, borra esas referencias; el log a archivo se configura en tu host (por ejemplo, con Serilog).
+
+### Added
+
+- `POST /users/{publicId}/unlock` (permiso `users.unlock_user`, incluido en el rol `AdminAutoDiscoveryIAM` en el siguiente arranque): un administrador quita el bloqueo por intentos fallidos sin esperar a que venza `Lockout:LockoutMinutes`. Pone en cero el contador, no cambia la contraseña ni cierra las sesiones, y registra el evento de seguridad nuevo `AccountUnlocked` con quién desbloqueó. Una cuenta con `IsAdmin`, `IsSuAdmin` o `IsDevelopment` solo la desbloquea quien tiene un nivel igual o superior.
+
+### Changed
+
+- La documentación avisa que las versiones `0.y.z` son beta; la estable será la `1.0.0`.
+- La página de auditoría y soft delete explica cómo usar `AuditableEntity` en tablas ledger de SQL Server de solo inserción.
+
+### Fixed
+
+- `docker/app/web` y `docker/api` declaran `restart: unless-stopped`: después de reiniciar el servidor, el contenedor vuelve a levantarse solo en vez de quedar detenido.
+
 ## [0.2.0] - 2026-11-24
 
 ### Breaking
@@ -87,7 +106,8 @@ Primera versión de vista previa (preview). Validada desde un proyecto externo l
 - Auditoría y soft delete reutilizables en tus propias entidades (`AuditableEntity`).
 - Arquitectura Vertical Slice sobre minimal APIs — sin MVC, sin MediatR.
 
-[Unreleased]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/frugocorp/AutoDiscoveryIAM/releases/tag/v0.1.0

@@ -1,4 +1,3 @@
-using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Infrastructure.Logging.Base;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Infrastructure.Logging.Logger;
 using Microsoft.Extensions.Logging;
 

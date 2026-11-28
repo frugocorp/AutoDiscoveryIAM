@@ -61,6 +61,11 @@ genera `@angular/ssr`, no un servidor de archivos estáticos. Igual que en `dock
 etapa `dev` como última etapa textual (Docker usaría `dev` como destino implícito si no se
 especificara).
 
+`docker-compose.yml` declara `restart: unless-stopped`: el contenedor vuelve a levantarse solo
+cuando el servidor o Docker se reinician, y respeta un `docker stop` hecho a mano. Sin esa línea,
+Docker usa `no` y, después de reiniciar el servidor, el sitio queda caído (el proxy responde 502)
+hasta un `docker start` manual. Si copias este compose a otro proyecto, conserva la línea.
+
 ---
 
 ## Configuración (`.env`)

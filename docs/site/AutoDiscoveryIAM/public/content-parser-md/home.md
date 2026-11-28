@@ -8,6 +8,8 @@
 
 [GitHub](https://github.com/frugocorp/AutoDiscoveryIAM) | [NuGet](https://www.nuget.org/packages/FrugoCorp.AspNetCore.AutoDiscoveryIAM) | [Sitio](https://autodiscoveryiam.frugocorp.com) | [FrugoCorp](https://frugocorp.com)
 
+> ⚠️ **Beta.** Las versiones `0.y.z` son beta, no un release estable. La versión estable será la `1.0.0`.
+
 `FrugoCorp.AspNetCore.AutoDiscoveryIAM` agrega autenticación JWT completa y RBAC dinámico a tus APIs de ASP.NET Core con minimal APIs. Los permisos se descubren solos a partir de tus endpoints reales, así que no tienes que declararlos a mano ni mantenerlos sincronizados cuando agregas uno nuevo.
 
 ## Empieza aquí

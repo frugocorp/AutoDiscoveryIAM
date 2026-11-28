@@ -19,6 +19,7 @@ using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateBulkUs
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateMyProfile;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateBulkUserRolesByRolePublicId;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateUser;
+using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UnlockUser;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateUserTypeAdmin;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Queries.GetMyPermissions;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Queries.GetPermissionsByPublicId;
@@ -50,6 +51,7 @@ public static class UsersEndPointMapping
     UpdateMyProfileEndPoint.MapUpdateMyProfileEndpoint(app);
     DeleteMyAccountEndPoint.MapDeleteMyAccountEndpoint(app);
     UpdateUserTypeAdminEndPoint.MapUpdateUserTypeAdminEndpoint(app);
+    UnlockUserEndPoint.MapUnlockUserEndpoint(app);
     RequestEmailChangeEndPoint.MapRequestEmailChangeEndpoint(app);
     ReviewEmailChangeRequestEndPoint.MapReviewEmailChangeRequestEndpoint(app);
     ExecuteEmailChangeRequestEndPoint.MapExecuteEmailChangeRequestEndpoint(app);

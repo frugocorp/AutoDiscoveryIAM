@@ -60,6 +60,11 @@ hacía, y como el `Dockerfile` tiene la etapa `dev` como última etapa textual, 
 como destino implícito incluso al excluir el override. Con `target: final` explícito, este
 comando siempre construye y levanta la imagen de producción real.
 
+`docker-compose.yml` declara `restart: unless-stopped`: el contenedor vuelve a levantarse solo
+cuando el servidor o Docker se reinician, y respeta un `docker stop` hecho a mano. Sin esa línea,
+Docker usa `no` y, después de reiniciar el servidor, la API queda caída (el proxy responde 502)
+hasta un `docker start` manual. Si copias este compose a otro proyecto, conserva la línea.
+
 ---
 
 ## Configuración (`.env`)

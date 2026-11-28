@@ -49,6 +49,9 @@ services:
     # nginx). Cualquier stack que necesite alcanzar este contenedor (ver nginx-server-docker, repo aparte) debe usar
     # este mismo valor, no la clave de servicio de arriba.
     container_name: ${APP_CONTAINER_NAME}
+    # Vuelve a levantarse solo cuando el servidor o Docker se reinician (sin esto, Docker usa "no" y
+    # el sitio queda caído hasta un "docker start" manual). Respeta un "docker stop" hecho a mano.
+    restart: unless-stopped
     # Sin "ports:" a proposito -- mismo motivo que docker/api/docker-compose.yml: este contenedor no
     # publica ningun puerto al host, la unica forma de llegar a el es por la red compartida de
     # Docker (nombre + puerto interno), igual que nginx -- cero excepciones, ni siquiera desde el

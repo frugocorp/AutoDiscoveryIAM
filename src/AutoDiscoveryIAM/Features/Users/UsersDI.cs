@@ -20,6 +20,7 @@ using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateBulkUs
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateMyProfile;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateBulkUserRolesByRolePublicId;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateUser;
+using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UnlockUser;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateUserTypeAdmin;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Infrastructure.Logging;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Queries.GetMyPermissions;
@@ -51,6 +52,7 @@ public static class UsersDI
     services.AddUpdateMyProfileDI();
     services.AddDeleteMyAccountDI();
     services.AddUpdateUserTypeAdminDI();
+    services.AddUnlockUserDI();
     services.AddGetUsersDI();
     services.AddGetUserByPublicIdDI();
     services.AddGetMyPermissionsDI();

@@ -6,6 +6,8 @@
 
 [GitHub](https://github.com/frugocorp/AutoDiscoveryIAM) | [NuGet](https://www.nuget.org/packages/FrugoCorp.AspNetCore.AutoDiscoveryIAM) | [Sitio](https://autodiscoveryiam.frugocorp.com) | [FrugoCorp](https://frugocorp.com)
 
+> ⚠️ **Beta.** Las versiones `0.y.z` son beta, no un release estable. La versión estable será la `1.0.0`.
+
 `FrugoCorp.AspNetCore.AutoDiscoveryIAM` agrega autenticación JWT completa y RBAC dinámico a tus APIs de ASP.NET Core con minimal APIs. Los permisos se descubren solos a partir de tus endpoints reales, así que no tienes que declararlos a mano ni mantenerlos sincronizados cuando agregas uno nuevo.
 
 ## Empieza aquí
@@ -113,13 +115,13 @@ Todo endpoint queda protegido por RBAC estándar salvo que se marque explícitam
 | `[RequirePermissions(note)]`          | Igual que sin atributo                                                                                                                              | Solo documentación/intención explícita — en runtime se comporta exactamente igual que no tener ningún atributo. Puede asignarse sin problema al rol default de auto-registro. |
 | _(sin atributo)_                      | Usuario con un rol que tenga el `Permission` de este endpoint asignado, **o** cualquier usuario con `IsAdmin`/`IsDevelopment`/`IsSuAdmin` en `true` | RBAC estándar. Los 3 flags especiales saltan esta validación por completo, sin importar roles/permisos.                                                                       |
 
-**`IsAdmin`, `IsDevelopment` e `IsSuAdmin` son columnas booleanas en `User`**, evaluadas directamente por `AuthorizationMiddleware` -- con una consulta a la BD en cada request, no desde el JWT -- y no derivan de ningún rol ni permiso. Un usuario con el rol `AdminAutoDiscoveryIAM` (con todos los permisos del package) igual no puede llamar un endpoint `[RequiresSuAdminAccess]` si no tiene ese flag en `true`; y si se le revoca el flag a alguien, el efecto es inmediato en la siguiente petición, sin depender de que expire un token viejo. `IsDevelopment` e `IsSuAdmin` no tienen ningún endpoint: se marcan por acceso directo a la base de datos. `IsAdmin` además se puede cambiar con `PUT /users/{publicId}/admin-type`, que a su vez exige `[RequiresSuAdminAccess]`. Al ser el único punto del sistema sin RBAC detrás, `tests/.../SensitiveFlagMassAssignmentTests.cs` verifica que ningún endpoint público los termine leyendo del body por error. Tampoco las administra cualquiera con el permiso: editar una cuenta con flags (`PUT /users/{publicId}`, por ejemplo para cambiarle el email y luego pedir el reseteo de contraseña), aprobarla, rechazarla, reenviarle la activación o cambiarle el tipo Admin exige un nivel igual o superior (`IsDevelopment` solo otro `IsDevelopment`; `IsSuAdmin`/`IsAdmin`, un `IsSuAdmin` o `IsDevelopment`); si no, responde 403. Es la misma razón por la que tampoco existe un endpoint para marcar qué rol es el default de auto-registro (`Role.IsDefaultForNewUser`, como mucho una fila a la vez) — automatizar una asignación tan sensible, con el riesgo de marcar la fila equivocada, no vale el ahorro de una consulta manual.
+**`IsAdmin`, `IsDevelopment` e `IsSuAdmin` son columnas booleanas en `User`**, evaluadas directamente por `AuthorizationMiddleware` -- con una consulta a la BD en cada request, no desde el JWT -- y no derivan de ningún rol ni permiso. Un usuario con el rol `AdminAutoDiscoveryIAM` (con todos los permisos del package) igual no puede llamar un endpoint `[RequiresSuAdminAccess]` si no tiene ese flag en `true`; y si se le revoca el flag a alguien, el efecto es inmediato en la siguiente petición, sin depender de que expire un token viejo. `IsDevelopment` e `IsSuAdmin` no tienen ningún endpoint: se marcan por acceso directo a la base de datos. `IsAdmin` además se puede cambiar con `PUT /users/{publicId}/admin-type`, que a su vez exige `[RequiresSuAdminAccess]`. Al ser el único punto del sistema sin RBAC detrás, `tests/.../SensitiveFlagMassAssignmentTests.cs` verifica que ningún endpoint público los termine leyendo del body por error. Tampoco las administra cualquiera con el permiso: editar una cuenta con flags (`PUT /users/{publicId}`, por ejemplo para cambiarle el email y luego pedir el reseteo de contraseña), aprobarla, rechazarla, reenviarle la activación, desbloquearla o cambiarle el tipo Admin exige un nivel igual o superior (`IsDevelopment` solo otro `IsDevelopment`; `IsSuAdmin`/`IsAdmin`, un `IsSuAdmin` o `IsDevelopment`); si no, responde 403. Es la misma razón por la que tampoco existe un endpoint para marcar qué rol es el default de auto-registro (`Role.IsDefaultForNewUser`, como mucho una fila a la vez) — automatizar una asignación tan sensible, con el riesgo de marcar la fila equivocada, no vale el ahorro de una consulta manual.
 
 #### Roles sembrados por defecto
 
 El package siembra dos roles al arrancar, siempre:
 
-- **`AdminAutoDiscoveryIAM`** — administra la app desde el primer día, sin ningún flag especial: consulta usuarios, roles y permisos; da de alta usuarios (`POST /users/by-admin`); crea, edita y restaura roles; les asigna y quita permisos; asigna roles a usuarios, y aprueba o rechaza registros. Puede darse a sí mismo o a otros roles cualquier permiso, incluidos los de tus propios endpoints después de sincronizar. No puede cambiar `IsAdmin`/`IsDevelopment`/`IsSuAdmin` ni correr el sync: eso sigue detrás de los flags.
+- **`AdminAutoDiscoveryIAM`** — administra la app desde el primer día, sin ningún flag especial: consulta usuarios, roles y permisos; da de alta usuarios (`POST /users/by-admin`); crea, edita y restaura roles; les asigna y quita permisos; asigna roles a usuarios, aprueba o rechaza registros, y desbloquea cuentas bloqueadas por intentos fallidos (`POST /users/{publicId}/unlock`). Puede darse a sí mismo o a otros roles cualquier permiso, incluidos los de tus propios endpoints después de sincronizar. No puede cambiar `IsAdmin`/`IsDevelopment`/`IsSuAdmin` ni correr el sync: eso sigue detrás de los flags.
 - **`UserDefault`** — nace sin ningún permiso. Se asigna automáticamente a todo usuario nuevo, sin importar el camino que lo crea: registro por correo (`POST /users`), alta con un proveedor externo (Google) o alta hecha por un administrador (`POST /users/by-admin`). El equipo dev le agrega los permisos que su app necesite. Puede eliminarse o renombrarse — si se reemplaza, basta con marcar `IsDefaultForNewUser=true` en el rol sustituto directamente en la base de datos. Si ningún rol activo tiene la marca, el usuario nuevo nace sin roles.
 
 La API rechaza asignar, vía `RolePermission`, un permiso `[RequiresDevelopmentAccess]`/`[RequiresSuAdminAccess]` a un rol que ya tiene `IsDefaultForNewUser=true`. **Esto no cubre el camino inverso**: como `IsDefaultForNewUser` solo se marca por acceso directo a la base de datos (sin endpoint, ver arriba), nada en la aplicación puede impedir que alguien marque como default un rol que _ya_ tenía esos permisos asignados desde antes. Es el mismo nivel de confianza que ya se le da a quien administra la base de datos para el resto de asignaciones sensibles — no es un hueco explotable por un usuario, solo una operación manual que hay que hacer con cuidado.
@@ -232,7 +234,7 @@ Para una acción sensible de tu app (firmar, borrar algo importante, cambiar dat
 
 - Un código ya usado, o uno anterior, no vuelve a servir: el paso de tiempo aceptado queda guardado en la base.
 - Cada código incorrecto cuenta para el bloqueo de la cuenta, con el mismo contador y los mismos `Lockout:MaxFailedAttempts`/`LockoutMinutes` del login. Al llegar al máximo, la cuenta queda bloqueada también para iniciar sesión.
-- Quien tenga una sesión robada puede fallar códigos a propósito para bloquear al dueño: es la misma exposición que ya tiene el login con contraseña. El bloqueo no cierra las sesiones abiertas y vence solo al terminar `LockoutMinutes`; el dueño lo quita antes restableciendo su contraseña (ver «Si alguien roba una sesión», más abajo).
+- Quien tenga una sesión robada puede fallar códigos a propósito para bloquear al dueño: es la misma exposición que ya tiene el login con contraseña. El bloqueo no cierra las sesiones abiertas y vence solo al terminar `LockoutMinutes`. Antes de eso, el dueño lo quita restableciendo su contraseña (ver «Si alguien roba una sesión», más abajo), o un administrador lo quita sin tocar la contraseña ni las sesiones (ver «Desbloquear una cuenta», más abajo).
 
 La librería no expone un endpoint para esto: la verificación solo vale dentro del endpoint que hace la acción. Inyecta el servicio en el tuyo:
 
@@ -263,6 +265,15 @@ app.MapPost("/pedidos/{id}/cancelar", async (
 - Resultados: `Verified`, `InvalidCode` (incorrecto, vencido o ya usado), `LockedOut` (con `LockoutEnd`), `NotEnrolled` (el usuario no tiene el Authenticator activo) y `UserNotFound` (sin sesión, o usuario inexistente o inactivo).
 - Solo aplica al método Authenticator. El enrolamiento sigue siendo `POST /users/me/2fa/authenticator/enroll`, que devuelve el secreto en Base32 y la URI `otpauth://` con el `TwoFactor:Issuer` de tu configuración. La librería nunca genera la imagen del QR: tu cliente la dibuja con la librería que elijas.
 - Agrega una regla de `RateLimiting` para tu endpoint (por ejemplo `post:/pedidos/*/cancelar`, 10 por minuto), igual que las rutas de 2FA de la librería.
+
+#### Desbloquear una cuenta
+
+`POST /users/{publicId}/unlock` (permiso `users.unlock_user`, incluido en el rol `AdminAutoDiscoveryIAM`) quita el bloqueo por intentos fallidos sin esperar a que venza `Lockout:LockoutMinutes`:
+
+- Limpia el bloqueo y pone en cero el contador de intentos fallidos.
+- No cambia la contraseña ni cierra las sesiones abiertas: sirve cuando el dueño no tiene su correo a la mano o cuando otra persona falló intentos con su usuario. Si la sesión pudo ser robada, el camino es el restablecimiento de contraseña de la sección siguiente, que sí cierra las sesiones.
+- Registra el evento de seguridad `AccountUnlocked`, con el `PublicId` de quien desbloqueó, la IP y si había un bloqueo vigente.
+- Sobre una cuenta sin bloqueo responde 200 igual (solo pone en cero los intentos que tuviera). Una cuenta con flags solo la desbloquea quien tiene un nivel igual o superior; si no, responde 403.
 
 #### Si alguien roba una sesión
 
@@ -429,6 +440,21 @@ await transaction.CommitAsync(cancellationToken);
   ````
 
 En ambos casos, considera envolver la consulta en un método de tu propio `Services/` (mismo patrón que `Features/Roles/Services/RoleQuery/` de la librería) en vez de repetirla en cada Handler que la necesite.
+
+---
+
+#### Tablas ledger de solo inserción (SQL Server)
+
+Las tablas ledger son una función de SQL Server, no de ADIAM: qué ediciones y versiones las tienen y qué operaciones aceptan depende del servidor. Antes de diseñar sobre ellas, compruébalo en la edición y la versión reales donde va a correr tu aplicación, con un script que cree una tabla de prueba y ejecute `INSERT`, `UPDATE`, `DELETE` y una inserción de varias filas. Si diseñas sin esa prueba y algo no se puede, tendrás que rehacer el modelo y las migraciones.
+
+En una prueba con SQL Server 2025 Express sobre Linux, una tabla `WITH (LEDGER = ON (APPEND_ONLY = ON))` se comportó así:
+
+- **Heredar de `AuditableEntity` funciona.** Al insertar, el interceptor llena `CreatedAt` y `CreatedBy`. Los campos de modificación, borrado y restauración quedan vacíos para siempre, porque la tabla rechaza `UPDATE` y `DELETE` (error 37359) y `TRUNCATE` (error 13545). Un `Remove()` se convierte en el `UPDATE` del soft delete, la base lo rechaza y la transacción se revierte. Por eso esas entidades no deben tener endpoints de edición, borrado ni restauración.
+- **EF Core debe insertar las filas una por una.** Cuando un solo `SaveChanges` inserta varias filas, EF Core en SQL Server puede usar una sentencia `MERGE ... OUTPUT`, y la tabla la rechaza con el error 37359 aunque solo sean inserciones. Inserta esas filas con un `SaveChanges` por fila o limitando el tamaño del lote, y cúbrelo con una prueba de integración contra SQL Server real: el proveedor en memoria no detecta este error.
+- **Las migraciones tienen reglas propias:**
+  - a una tabla ledger solo se le pueden agregar columnas que acepten `NULL` y no tengan valor por defecto (error 37387);
+  - quitar una columna no la borra: SQL Server la renombra, la oculta y conserva sus datos;
+  - `sp_verify_database_ledger` exige `ALLOW_SNAPSHOT_ISOLATION ON` en la base (error 37498).
 
 **Cómo lidia ASP.NET Core Identity con este mismo problema:** no lo resuelve — lo evita fusionando sus tablas dentro de tu propio `DbContext` desde el diseño (`ApplicationDbContext : IdentityDbContext<TUser>`), así que un join nativo siempre está disponible. Es exactamente la Opción 1 de arriba, con el mismo costo: el esquema de Identity queda acoplado al ciclo de vida de tu propio `DbContext`, y viceversa. AutoDiscoveryIAM te deja elegir en qué punto de ese tradeoff quieres estar, en vez de decidirlo por ti.
 

@@ -32,6 +32,9 @@ services:
         # ejemplo si difiere (ver API_ASSEMBLY_NAME en .env). Si coinciden, borra esta linea y el
         # Dockerfile usa PROJECT_NAME como default.
         - ASSEMBLY_NAME=${API_ASSEMBLY_NAME}
+    # Vuelve a levantarse solo cuando el servidor o Docker se reinician (sin esto, Docker usa "no" y
+    # la API queda caída hasta un "docker start" manual). Respeta un "docker stop" hecho a mano.
+    restart: unless-stopped
     # Sin "ports:" a proposito -- este contenedor no publica ningun puerto al host, ni siquiera
     # atado a 127.0.0.1. La unica forma de llegar a el es por la red compartida de Docker (nombre +
     # puerto interno), que es exactamente como llega nginx -- cero excepciones, incluso desde el

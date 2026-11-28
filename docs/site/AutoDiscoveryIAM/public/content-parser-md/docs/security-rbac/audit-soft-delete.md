@@ -167,6 +167,21 @@ await transaction.CommitAsync(cancellationToken);
 
 En ambos casos, considera envolver la consulta en un método de tu propio `Services/` (mismo patrón que `Features/Roles/Services/RoleQuery/` de la librería) en vez de repetirla en cada Handler que la necesite.
 
+---
+
+## Tablas ledger de solo inserción (SQL Server)
+
+Las tablas ledger son una función de SQL Server, no de ADIAM: qué ediciones y versiones las tienen y qué operaciones aceptan depende del servidor. Antes de diseñar sobre ellas, compruébalo en la edición y la versión reales donde va a correr tu aplicación, con un script que cree una tabla de prueba y ejecute `INSERT`, `UPDATE`, `DELETE` y una inserción de varias filas. Si diseñas sin esa prueba y algo no se puede, tendrás que rehacer el modelo y las migraciones.
+
+En una prueba con SQL Server 2025 Express sobre Linux, una tabla `WITH (LEDGER = ON (APPEND_ONLY = ON))` se comportó así:
+
+- **Heredar de `AuditableEntity` funciona.** Al insertar, el interceptor llena `CreatedAt` y `CreatedBy`. Los campos de modificación, borrado y restauración quedan vacíos para siempre, porque la tabla rechaza `UPDATE` y `DELETE` (error 37359) y `TRUNCATE` (error 13545). Un `Remove()` se convierte en el `UPDATE` del soft delete, la base lo rechaza y la transacción se revierte. Por eso esas entidades no deben tener endpoints de edición, borrado ni restauración.
+- **EF Core debe insertar las filas una por una.** Cuando un solo `SaveChanges` inserta varias filas, EF Core en SQL Server puede usar una sentencia `MERGE ... OUTPUT`, y la tabla la rechaza con el error 37359 aunque solo sean inserciones. Inserta esas filas con un `SaveChanges` por fila o limitando el tamaño del lote, y cúbrelo con una prueba de integración contra SQL Server real: el proveedor en memoria no detecta este error.
+- **Las migraciones tienen reglas propias:**
+  - a una tabla ledger solo se le pueden agregar columnas que acepten `NULL` y no tengan valor por defecto (error 37387);
+  - quitar una columna no la borra: SQL Server la renombra, la oculta y conserva sus datos;
+  - `sp_verify_database_ledger` exige `ALLOW_SNAPSHOT_ISOLATION ON` en la base (error 37498).
+
 **Cómo lidia ASP.NET Core Identity con este mismo problema:** no lo resuelve — lo evita fusionando sus tablas dentro de tu propio `DbContext` desde el diseño (`ApplicationDbContext : IdentityDbContext<TUser>`), así que un join nativo siempre está disponible. Es exactamente la Opción 1 de arriba, con el mismo costo: el esquema de Identity queda acoplado al ciclo de vida de tu propio `DbContext`, y viceversa. AutoDiscoveryIAM te deja elegir en qué punto de ese tradeoff quieres estar, en vez de decidirlo por ti.
 
 ---

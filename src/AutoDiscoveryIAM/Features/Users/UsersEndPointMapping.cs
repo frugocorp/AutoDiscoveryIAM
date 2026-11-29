@@ -20,6 +20,8 @@ using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateMyProf
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateBulkUserRolesByRolePublicId;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateUser;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UnlockUser;
+using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.DeactivateUser;
+using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.ReactivateUser;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Commands.UpdateUserTypeAdmin;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Queries.GetMyPermissions;
 using FrugoCorp.AspNetCore.AutoDiscoveryIAM.Features.Users.Queries.GetPermissionsByPublicId;
@@ -52,6 +54,8 @@ public static class UsersEndPointMapping
     DeleteMyAccountEndPoint.MapDeleteMyAccountEndpoint(app);
     UpdateUserTypeAdminEndPoint.MapUpdateUserTypeAdminEndpoint(app);
     UnlockUserEndPoint.MapUnlockUserEndpoint(app);
+    DeactivateUserEndPoint.MapDeactivateUserEndpoint(app);
+    ReactivateUserEndPoint.MapReactivateUserEndpoint(app);
     RequestEmailChangeEndPoint.MapRequestEmailChangeEndpoint(app);
     ReviewEmailChangeRequestEndPoint.MapReviewEmailChangeRequestEndpoint(app);
     ExecuteEmailChangeRequestEndPoint.MapExecuteEmailChangeRequestEndpoint(app);

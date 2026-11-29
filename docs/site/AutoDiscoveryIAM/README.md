@@ -213,13 +213,13 @@ Todo endpoint queda protegido por RBAC estándar salvo que se marque explícitam
 | `[RequirePermissions(note)]`          | Igual que sin atributo                                                                                                                              | Solo documentación/intención explícita — en runtime se comporta exactamente igual que no tener ningún atributo. Puede asignarse sin problema al rol default de auto-registro. |
 | _(sin atributo)_                      | Usuario con un rol que tenga el `Permission` de este endpoint asignado, **o** cualquier usuario con `IsAdmin`/`IsDevelopment`/`IsSuAdmin` en `true` | RBAC estándar. Los 3 flags especiales saltan esta validación por completo, sin importar roles/permisos.                                                                       |
 
-**`IsAdmin`, `IsDevelopment` e `IsSuAdmin` son columnas booleanas en `User`**, evaluadas directamente por `AuthorizationMiddleware` -- con una consulta a la BD en cada request, no desde el JWT -- y no derivan de ningún rol ni permiso. Un usuario con el rol `AdminAutoDiscoveryIAM` (con todos los permisos del package) igual no puede llamar un endpoint `[RequiresSuAdminAccess]` si no tiene ese flag en `true`; y si se le revoca el flag a alguien, el efecto es inmediato en la siguiente petición, sin depender de que expire un token viejo. `IsDevelopment` e `IsSuAdmin` no tienen ningún endpoint: se marcan por acceso directo a la base de datos. `IsAdmin` además se puede cambiar con `PUT /users/{publicId}/admin-type`, que a su vez exige `[RequiresSuAdminAccess]`. Al ser el único punto del sistema sin RBAC detrás, `tests/.../SensitiveFlagMassAssignmentTests.cs` verifica que ningún endpoint público los termine leyendo del body por error. Tampoco las administra cualquiera con el permiso: editar una cuenta con flags (`PUT /users/{publicId}`, por ejemplo para cambiarle el email y luego pedir el reseteo de contraseña), aprobarla, rechazarla, reenviarle la activación, desbloquearla o cambiarle el tipo Admin exige un nivel igual o superior (`IsDevelopment` solo otro `IsDevelopment`; `IsSuAdmin`/`IsAdmin`, un `IsSuAdmin` o `IsDevelopment`); si no, responde 403. Es la misma razón por la que tampoco existe un endpoint para marcar qué rol es el default de auto-registro (`Role.IsDefaultForNewUser`, como mucho una fila a la vez) — automatizar una asignación tan sensible, con el riesgo de marcar la fila equivocada, no vale el ahorro de una consulta manual.
+**`IsAdmin`, `IsDevelopment` e `IsSuAdmin` son columnas booleanas en `User`**, evaluadas directamente por `AuthorizationMiddleware` -- con una consulta a la BD en cada request, no desde el JWT -- y no derivan de ningún rol ni permiso. Un usuario con el rol `AdminAutoDiscoveryIAM` (con todos los permisos del package) igual no puede llamar un endpoint `[RequiresSuAdminAccess]` si no tiene ese flag en `true`; y si se le revoca el flag a alguien, el efecto es inmediato en la siguiente petición, sin depender de que expire un token viejo. `IsDevelopment` e `IsSuAdmin` no tienen ningún endpoint: se marcan por acceso directo a la base de datos. `IsAdmin` además se puede cambiar con `PUT /users/{publicId}/admin-type`, que a su vez exige `[RequiresSuAdminAccess]`. Al ser el único punto del sistema sin RBAC detrás, `tests/.../SensitiveFlagMassAssignmentTests.cs` verifica que ningún endpoint público los termine leyendo del body por error. Tampoco las administra cualquiera con el permiso: editar una cuenta con flags (`PUT /users/{publicId}`, por ejemplo para cambiarle el email y luego pedir el reseteo de contraseña), aprobarla, rechazarla, reenviarle la activación, desbloquearla, desactivarla, reactivarla o cambiarle el tipo Admin exige un nivel igual o superior (`IsDevelopment` solo otro `IsDevelopment`; `IsSuAdmin`/`IsAdmin`, un `IsSuAdmin` o `IsDevelopment`); si no, responde 403. Es la misma razón por la que tampoco existe un endpoint para marcar qué rol es el default de auto-registro (`Role.IsDefaultForNewUser`, como mucho una fila a la vez) — automatizar una asignación tan sensible, con el riesgo de marcar la fila equivocada, no vale el ahorro de una consulta manual.
 
 #### Roles sembrados por defecto
 
 El package siembra dos roles al arrancar, siempre:
 
-- **`AdminAutoDiscoveryIAM`** — administra la app desde el primer día, sin ningún flag especial: consulta usuarios, roles y permisos; da de alta usuarios (`POST /users/by-admin`); crea, edita y restaura roles; les asigna y quita permisos; asigna roles a usuarios, aprueba o rechaza registros, y desbloquea cuentas bloqueadas por intentos fallidos (`POST /users/{publicId}/unlock`). Puede darse a sí mismo o a otros roles cualquier permiso, incluidos los de tus propios endpoints después de sincronizar. No puede cambiar `IsAdmin`/`IsDevelopment`/`IsSuAdmin` ni correr el sync: eso sigue detrás de los flags.
+- **`AdminAutoDiscoveryIAM`** — administra la app desde el primer día, sin ningún flag especial: consulta usuarios, roles y permisos; da de alta usuarios (`POST /users/by-admin`); crea, edita y restaura roles; les asigna y quita permisos; asigna roles a usuarios, aprueba o rechaza registros, desbloquea cuentas bloqueadas por intentos fallidos (`POST /users/{publicId}/unlock`), y desactiva o reactiva cuentas (`POST /users/{publicId}/deactivate` y `/reactivate`). Puede darse a sí mismo o a otros roles cualquier permiso, incluidos los de tus propios endpoints después de sincronizar. No puede cambiar `IsAdmin`/`IsDevelopment`/`IsSuAdmin` ni correr el sync: eso sigue detrás de los flags.
 - **`UserDefault`** — nace sin ningún permiso. Se asigna automáticamente a todo usuario nuevo, sin importar el camino que lo crea: registro por correo (`POST /users`), alta con un proveedor externo (Google) o alta hecha por un administrador (`POST /users/by-admin`). El equipo dev le agrega los permisos que su app necesite. Puede eliminarse o renombrarse — si se reemplaza, basta con marcar `IsDefaultForNewUser=true` en el rol sustituto directamente en la base de datos. Si ningún rol activo tiene la marca, el usuario nuevo nace sin roles.
 
 La API rechaza asignar, vía `RolePermission`, un permiso `[RequiresDevelopmentAccess]`/`[RequiresSuAdminAccess]` a un rol que ya tiene `IsDefaultForNewUser=true`. **Esto no cubre el camino inverso**: como `IsDefaultForNewUser` solo se marca por acceso directo a la base de datos (sin endpoint, ver arriba), nada en la aplicación puede impedir que alguien marque como default un rol que _ya_ tenía esos permisos asignados desde antes. Es el mismo nivel de confianza que ya se le da a quien administra la base de datos para el resto de asignaciones sensibles — no es un hueco explotable por un usuario, solo una operación manual que hay que hacer con cuidado.
@@ -372,6 +372,26 @@ app.MapPost("/pedidos/{id}/cancelar", async (
 - No cambia la contraseña ni cierra las sesiones abiertas: sirve cuando el dueño no tiene su correo a la mano o cuando otra persona falló intentos con su usuario. Si la sesión pudo ser robada, el camino es el restablecimiento de contraseña de la sección siguiente, que sí cierra las sesiones.
 - Registra el evento de seguridad `AccountUnlocked`, con el `PublicId` de quien desbloqueó, la IP y si había un bloqueo vigente.
 - Sobre una cuenta sin bloqueo responde 200 igual (solo pone en cero los intentos que tuviera). Una cuenta con flags solo la desbloquea quien tiene un nivel igual o superior; si no, responde 403.
+
+#### Desactivar y reactivar una cuenta
+
+Para quitarle el acceso a alguien que se va (fin de contrato, baja) sin borrar la cuenta, y conservar su historial y su auditoría, usa `POST /users/{publicId}/deactivate` (permiso `users.deactivate_user`). Para devolvérselo, `POST /users/{publicId}/reactivate` (permiso `users.reactivate_user`). Los dos permisos vienen en el rol `AdminAutoDiscoveryIAM`, y son distintos de los de aprobar o rechazar registros: puedes delegar una cosa sin la otra.
+
+Al desactivar:
+
+- La cuenta queda inactiva (`IsActive = false`, estado `inactive`) y no puede iniciar sesión, ni con contraseña ni con un proveedor externo.
+- Se cierran todas sus sesiones: los refresh tokens se revocan y los access tokens ya emitidos dejan de valer en la siguiente petición, en todos los endpoints.
+- La cuenta, sus roles, su contraseña y sus datos se conservan tal cual.
+- Se registra el evento de seguridad `AccountDeactivated`, con el `PublicId` de quien la desactivó y la IP.
+
+Al reactivar, la cuenta vuelve a quedar activa con lo que tenía y se registra `AccountReactivated`. Las sesiones de antes no reviven, aunque sus tokens no hayan vencido: la persona inicia sesión de nuevo. No se mandan correos y no se quita un bloqueo por intentos fallidos (para eso está el desbloqueo de la sección anterior).
+
+Las reglas:
+
+- Las dos operaciones responden 200 si la cuenta ya estaba en el estado pedido.
+- Una cuenta que todavía no confirma su correo o espera aprobación responde 409: esas se rechazan con `POST /users/{publicId}/reject` o se activan con `POST /users/{publicId}/approve`. Así, desactivar y reactivar nunca se salta la confirmación ni la aprobación.
+- Nadie puede desactivar su propia cuenta (409); para eliminarla está `DELETE /users/me`.
+- Una cuenta con flags solo la desactiva o reactiva quien tiene un nivel igual o superior; si no, responde 403.
 
 #### Si alguien roba una sesión
 
@@ -1225,7 +1245,7 @@ Si vuelves a correr `dotnet pack` con la misma versión después de cambiar algo
 Remove-Item -Recurse -Force "$env:USERPROFILE\.nuget\packages\frugocorp.aspnetcore.autodiscoveryiam\<version>"
 ```
 
-Reemplaza `<version>` por la versión real que empaquetaste (ej. `0.2.1`). Esto borra solo la copia en caché de esta librería — no toca la caché de ningún otro proyecto .NET en tu máquina.
+Reemplaza `<version>` por la versión real que empaquetaste (ej. `0.2.2`). Esto borra solo la copia en caché de esta librería — no toca la caché de ningún otro proyecto .NET en tu máquina.
 
 > Si PowerShell responde `No se encuentra la ruta de acceso ... porque no existe`, no es un error que te bloquee — significa que esa caché ya estaba limpia (por ejemplo, si ya la habías borrado antes). Puedes seguir directo al siguiente paso.
 

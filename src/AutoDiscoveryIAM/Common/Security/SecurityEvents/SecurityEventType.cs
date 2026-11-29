@@ -15,4 +15,10 @@ public enum SecurityEventType
 
   /// <summary>Un administrador quitó el bloqueo por intentos fallidos de una cuenta.</summary>
   AccountUnlocked,
+
+  /// <summary>Un administrador le quitó el acceso a una cuenta sin borrarla.</summary>
+  AccountDeactivated,
+
+  /// <summary>Un administrador le devolvió el acceso a una cuenta desactivada.</summary>
+  AccountReactivated,
 }

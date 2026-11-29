@@ -17,6 +17,12 @@ Las rupturas de API pública no dependen de que alguien las recuerde: la validac
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-11-29
+
+### Added
+
+- `POST /users/{publicId}/deactivate` (permiso `users.deactivate_user`) y `POST /users/{publicId}/reactivate` (permiso `users.reactivate_user`), los dos incluidos en el rol `AdminAutoDiscoveryIAM` en el siguiente arranque. Un administrador le quita el acceso a una cuenta sin borrarla (por ejemplo, cuando alguien deja la organización) y se lo devuelve después; la cuenta conserva sus roles, su contraseña y su historial. Desactivar cierra todas las sesiones (revoca los refresh tokens, y los access tokens emitidos antes no vuelven a valer ni después de reactivar). Registra los eventos de seguridad nuevos `AccountDeactivated` y `AccountReactivated` con quién hizo el cambio. Una cuenta pendiente de confirmar su correo o de aprobación responde 409 (se rechaza o aprueba como hasta ahora), nadie puede desactivar su propia cuenta, y una cuenta con `IsAdmin`, `IsSuAdmin` o `IsDevelopment` solo la administra quien tiene un nivel igual o superior.
+
 ## [0.2.1] - 2026-11-28
 
 ### Breaking
@@ -106,7 +112,8 @@ Primera versión de vista previa (preview). Validada desde un proyecto externo l
 - Auditoría y soft delete reutilizables en tus propias entidades (`AuditableEntity`).
 - Arquitectura Vertical Slice sobre minimal APIs — sin MVC, sin MediatR.
 
-[Unreleased]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.1...v0.2.2
 [0.2.1]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/frugocorp/AutoDiscoveryIAM/compare/v0.1.0...v0.1.1

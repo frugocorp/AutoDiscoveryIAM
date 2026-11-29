@@ -37,6 +37,6 @@ public/content-parser-md/**/___content_dir.md
 # Respaldo real de la config propia de ESTE sitio (SEO, licencia, variables, fecha/correo de
 # privacidad) -- escrito por create-ngx-docs-site en cada "npm create"/"--config", NUNCA se
 # commitea (mismo patron que .env/.env.template: la version de ejemplo SI viaja en el repo, ver
-# ndmkit.config.json.template). Respaldalo vos mismo (fuera de git) si lo necesitas para recrear
+# ndmkit.config.json.template). Respaldalo tu mismo (fuera de git) si lo necesitas para recrear
 # el sitio despues con "npm create ngx-docs-site -- --config <tu-respaldo>".
 /ndmkit.config.json

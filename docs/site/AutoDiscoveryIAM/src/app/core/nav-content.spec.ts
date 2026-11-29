@@ -88,7 +88,9 @@ describe('Integridad de links internos del contenido (content-parser-md/**/*.md)
   });
 
   it('ningun link interno apunta directo a un .md/README -- debe usar la ruta del sitio', () => {
-    const offenders = allLinks.filter((link) => /\.md(#|$)/i.test(link.href));
+    // Solo links INTERNOS -- un link absoluto a un .md externo (ej. el README de un repo en GitHub)
+    // es valido; antes este test tambien lo marcaba como error.
+    const offenders = allLinks.filter((link) => !/^(https?|mailto|tel):/i.test(link.href) && /\.md(#|$)/i.test(link.href));
     expect(offenders).toEqual([]);
   });
 

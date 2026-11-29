@@ -36,6 +36,11 @@ describe('groupPlaceholders', () => {
     ]);
   });
 
+  it(':raw cuenta como sufijo de casing (mismo grupo, un solo campo)', () => {
+    expect(scanPlaceholders('(--REPO:raw--)')).toEqual([{ raw: '(--REPO:raw--)', base: 'REPO', casing: 'raw' }]);
+    expect(groupPlaceholders(scanPlaceholders('(--REPO:raw--) (--REPO:snake--)'))).toEqual([{ base: 'REPO', casing: true }]);
+  });
+
   it('marca un grupo como "de casing" si ALGUNA ocurrencia trae sufijo', () => {
     const occurrences = scanPlaceholders('(--PROYECTO--) (--PROYECTO:kebab--)');
     expect(groupPlaceholders(occurrences)).toEqual([{ base: 'PROYECTO', casing: true }]);
@@ -57,6 +62,18 @@ describe('applySiteVariables', () => {
     const values = new Map([['PROYECTO', 'mi_super_app']]);
     const markdown = 'npm install (--PROYECTO:pascal--)\ncd (--PROYECTO:kebab--)';
     expect(applySiteVariables(markdown, values)).toBe('npm install MiSuperApp\ncd mi-super-app');
+  });
+
+  it(':raw devuelve el valor tal cual dentro de un grupo de casing', () => {
+    const values = new Map([['REPO', 'AutoDiscoveryIAM']]);
+    const markdown = 'git clone git@github.com:org/(--REPO:raw--).git ssh-keygen -f (--REPO:snake--)_key';
+    expect(applySiteVariables(markdown, values)).toBe('git clone git@github.com:org/AutoDiscoveryIAM.git ssh-keygen -f auto_discovery_iam_key');
+  });
+
+  it(':upper y :constant derivan MAYUSCULAS dentro del mismo grupo de casing', () => {
+    const values = new Map([['SERVER', 'servidor-a']]);
+    const markdown = 'Host (--SERVER:kebab--) / (--SERVER:constant--)_SSH_KEY / (--SERVER:upper--)';
+    expect(applySiteVariables(markdown, values)).toBe('Host servidor-a / SERVIDOR_A_SSH_KEY / SERVIDOR-A');
   });
 
   it('restaura una ocurrencia escapada a texto literal, sin sustituirla', () => {

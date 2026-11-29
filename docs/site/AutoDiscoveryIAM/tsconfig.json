@@ -13,6 +13,7 @@
     "module": "preserve",
     "noEmit": true,
     "allowImportingTsExtensions": true,
+    "rewriteRelativeImportExtensions": true,
     "paths": {
       "@frugocorp/*": ["./frugocorp_modules/*"],
       "@site/*": ["./src/app/*"]

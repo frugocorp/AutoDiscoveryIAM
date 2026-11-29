@@ -20,7 +20,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const CONTENT_DIR = resolve(ROOT, PARSER_MD_PATHS.contentDir);
 const GENERATED_FILE = resolve(ROOT, 'frugocorp_modules/create-ngx-docs-site/services/site-variables/generated/all-site-variables.generated.ts');
 
-const PLACEHOLDER_RE = /\(--([A-Z0-9_]+)(?::(pascal|camel|kebab|snake))?--\)/g;
+const PLACEHOLDER_RE = /\(--([A-Z0-9_]+)(?::(pascal|camel|kebab|snake|raw|upper|constant))?--\)/g;
 
 function protectEscapes(markdown) {
   return markdown.replaceAll('(-\\-', ' ');

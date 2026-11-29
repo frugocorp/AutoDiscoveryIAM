@@ -8,7 +8,23 @@ describe('deriveCasings', () => {
       camel: 'miMejorProyecto',
       kebab: 'mi-mejor-proyecto',
       snake: 'mi_mejor_proyecto',
+      raw: 'mi_mejor_proyecto',
+      upper: 'MI_MEJOR_PROYECTO',
+      constant: 'MI_MEJOR_PROYECTO',
     });
+  });
+
+  it('raw devuelve el valor tal cual, sin normalizar (nombre exacto de un repo)', () => {
+    const variants = deriveCasings('AutoDiscoveryIAM');
+    expect(variants.raw).toBe('AutoDiscoveryIAM');
+    expect(variants.kebab).toBe('auto-discovery-iam');
+  });
+
+  it('upper = el valor tal cual en MAYUSCULAS; constant = MAYUSCULAS con guion bajo', () => {
+    const variants = deriveCasings('servidor-a');
+    expect(variants.upper).toBe('SERVIDOR-A');
+    expect(variants.constant).toBe('SERVIDOR_A');
+    expect(deriveCasings('MiSuperApp').constant).toBe('MI_SUPER_APP');
   });
 
   it('tambien acepta kebab-case sin romperse', () => {
@@ -21,6 +37,9 @@ describe('deriveCasings', () => {
       camel: 'tuLineMia',
       kebab: 'tu-line-mia',
       snake: 'tu_line_mia',
+      raw: 'tu-line_mia',
+      upper: 'TU-LINE_MIA',
+      constant: 'TU_LINE_MIA',
     });
   });
 
@@ -35,6 +54,9 @@ describe('deriveCasings', () => {
       camel: 'proyecto',
       kebab: 'proyecto',
       snake: 'proyecto',
+      raw: 'proyecto',
+      upper: 'PROYECTO',
+      constant: 'PROYECTO',
     });
   });
 
@@ -43,6 +65,6 @@ describe('deriveCasings', () => {
   });
 
   it('string vacio devuelve las 4 variantes vacias', () => {
-    expect(deriveCasings('')).toEqual({ pascal: '', camel: '', kebab: '', snake: '' });
+    expect(deriveCasings('')).toEqual({ pascal: '', camel: '', kebab: '', snake: '', raw: '', upper: '', constant: '' });
   });
 });

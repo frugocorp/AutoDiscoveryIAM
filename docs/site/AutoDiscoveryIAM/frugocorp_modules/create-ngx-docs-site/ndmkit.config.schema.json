@@ -4,6 +4,10 @@
   "description": "Fuente de respaldo de UN sitio generado por create-ngx-docs-site -- NUNCA se commitea (ver .gitignore de este sitio y ndmkit.config.json.template, su version de ejemplo que SI viaja en el repo). Respaldar este archivo junto con public/content-parser-md/ alcanza para recrear el sitio igual con 'npm create ngx-docs-site -- --config <ruta-al-respaldo>'. No es un valor leido en build-time: es una foto del estado resuelto al crear/recrear el sitio: los *.config.ts reales siguen siendo la fuente editable de siempre.",
   "type": "object",
   "properties": {
+    "ndmkitVersion": {
+      "type": "string",
+      "description": "Version de create-ngx-docs-site que genero (o actualizo) este sitio -- la escribe el CLI, no la edites a mano. La usa 'npm run ndmkit:update' para detectar con exactitud que archivos de la plantilla modificaste."
+    },
     "displayName": {
       "type": "string",
       "description": "Nombre mostrado del sitio (titulo, SEO, etc). Si se omite el nombre en la linea de comandos junto con --config, se usa este valor."
